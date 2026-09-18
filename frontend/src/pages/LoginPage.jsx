@@ -16,9 +16,24 @@ function LoginPage() {
     try {
       await login(email, password);
       navigate("/dashboard");
-    } catch (err) {
-      setError(err.response?.data?.detail || "Login failed. Please try again.");
-    }
+   } catch (err) {
+  const detail = err.response?.data?.detail;
+
+  if (Array.isArray(detail)) {
+    setError(
+      detail
+        .map((item) => item?.msg)
+        .filter(Boolean)
+        .join(", ") || "Login failed. Please try again."
+    );
+  } else if (typeof detail === "string") {
+    setError(detail);
+  } else if (err.code === "ERR_NETWORK") {
+    setError("Unable to connect to the server. Please try again.");
+  } else {
+    setError("Login failed. Please try again.");
+  }
+}
   }
 
   async function handleGoogleSuccess(credentialResponse) {
@@ -71,10 +86,14 @@ function LoginPage() {
               className="border border-ink/20 rounded-sm px-4 py-2.5 text-sm"
             />
             <input
-              type="password" placeholder="Password" value={password}
-              onChange={(e) => setPassword(e.target.value)} required
-              className="border border-ink/20 rounded-sm px-4 py-2.5 text-sm"
-            />
+  type="password"
+  placeholder="Password"
+  value={password}
+  onChange={(e) => setPassword(e.target.value)}
+  required
+  maxLength={128}
+  className="border border-ink/20 rounded-sm px-4 py-2.5 text-sm"
+/>
             <button
               type="submit"
               className="bg-signal text-white rounded-sm py-2.5 font-medium hover:bg-signal-dark transition-colors"
