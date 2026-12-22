@@ -3,14 +3,11 @@ import base64
 import binascii
 import json
 
-import cv2
-import numpy as np
 from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
 
 from app.auth_utils import check_and_consume_trial, decode_access_token
 from app.database.connection import SessionLocal
 from app.database.models import User
-from app.ml_model.inference import predict_frame
 from app.routes.predict import get_model
 
 router = APIRouter(prefix="/live", tags=["Live Detection"])
@@ -53,6 +50,10 @@ async def live_webcam(websocket: WebSocket, token: str = Query(...)):
         return
     finally:
         trial_db.close()
+
+    import cv2
+    import numpy as np
+    from app.ml_model.inference import predict_frame
 
     try:
         model = get_model()

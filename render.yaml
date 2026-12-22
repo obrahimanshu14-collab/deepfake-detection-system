@@ -3,14 +3,22 @@ services:
     name: veritas-api
     runtime: python
     rootDir: backend
-    branch: final
-    plan: 1c-2g
+    branch: optimized-deployment
+    plan: free
     healthCheckPath: /healthz
     buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.10
+      - key: TORCH_NUM_THREADS
+        value: 1
+      - key: OMP_NUM_THREADS
+        value: 1
+      - key: MKL_NUM_THREADS
+        value: 1
+      - key: OPENBLAS_NUM_THREADS
+        value: 1
       - key: SECRET_KEY
         generateValue: true
       - key: JWT_ALGORITHM
@@ -42,7 +50,7 @@ services:
     runtime: static
     name: veritas-web
     rootDir: frontend
-    branch: final
+    branch: optimized-deployment
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
     envVars:

@@ -7,10 +7,7 @@ import os
 import cv2
 import numpy as np
 import torch
-from app.ml_model.lipsync import analyze_lipsync
-
 from app.ml_model.face_utils import detect_and_align_face, load_and_align
-from app.ml_model.rppg import analyze_video
 from app.ml_model.transforms import IMG_SIZE, eval_transform
 
 REAL_MAX = float(os.getenv("VERDICT_REAL_MAX", "0.15"))
@@ -132,6 +129,7 @@ def predict_video(
     # down the entire video detector; neutral 0.5 keeps that signal from
     # dominating the final probability.
     try:
+        from app.ml_model.rppg import analyze_video
         rppg_result = analyze_video(filepath)
         rppg_fake_signal = float(np.clip(1.0 - rppg_result["authenticity_score"], 0.0, 1.0))
     except Exception:
@@ -139,6 +137,7 @@ def predict_video(
         rppg_fake_signal = 0.5
 
     try:
+        from app.ml_model.lipsync import analyze_lipsync
         lipsync_result = analyze_lipsync(filepath)
         lipsync_fake_signal = float(np.clip(1.0 - lipsync_result["sync_score"], 0.0, 1.0))
     except Exception:

@@ -3,7 +3,6 @@ import os
 import uuid
 from pathlib import Path
 
-import torch
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
@@ -11,10 +10,6 @@ from sqlalchemy.orm import Session
 from app.auth_utils import check_and_consume_trial, get_current_user
 from app.database.connection import get_db
 from app.database.models import Prediction, User
-from app.ml_model.audio_inference import predict_audio
-from app.ml_model.audio_model import AudioDeepfakeDetector
-from app.ml_model.inference import predict_image, predict_video
-from app.ml_model.model import load_trained_model
 
 router = APIRouter(prefix="/predict", tags=["Prediction"])
 
@@ -46,6 +41,9 @@ def get_model():
     if _model is None:
         if not CHECKPOINT_PATH.exists():
             raise RuntimeError(f"Image/video model checkpoint not found: {CHECKPOINT_PATH}")
+        import torch
+        torch.set_num_threads(int(os.getenv("TORCH_NUM_THREADS", "1")))
+        from app.ml_model.model import load_trained_model
         _model = load_trained_model(str(CHECKPOINT_PATH))
     return _model
 
@@ -55,10 +53,10 @@ def get_audio_model():
     if _audio_model is None:
         if not AUDIO_CHECKPOINT_PATH.exists():
             raise RuntimeError(f"Audio model checkpoint not found: {AUDIO_CHECKPOINT_PATH}")
-        _audio_model = AudioDeepfakeDetector(pretrained=False)
-        state_dict = torch.load(str(AUDIO_CHECKPOINT_PATH), map_location="cpu")
-        _audio_model.load_state_dict(state_dict)
-        _audio_model.eval()
+        import torch
+        torch.set_num_threads(int(os.getenv("TORCH_NUM_THREADS", "1")))
+        from app.ml_model.audio_model import load_trained_audio_model
+        _audio_model = load_trained_audio_model(str(AUDIO_CHECKPOINT_PATH), device="cpu")
     return _audio_model
 
 
@@ -125,6 +123,7 @@ def _finalize_media(path: Path) -> Path | None:
 async def predict_image_endpoint(file: UploadFile = File(...), current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     # Reject exhausted trials before spending model CPU on inference.
     check_and_consume_trial(current_user, db)
+    from app.ml_model.inference import predict_image
     model = get_model()
     dest_path = _save_upload(file, "image", current_user.id)
     try:
@@ -149,6 +148,7 @@ async def predict_image_endpoint(file: UploadFile = File(...), current_user: Use
 @router.post("/video")
 async def predict_video_endpoint(file: UploadFile = File(...), current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     check_and_consume_trial(current_user, db)
+    from app.ml_model.inference import predict_video
     model = get_model()
     dest_path = _save_upload(file, "video", current_user.id)
     try:
@@ -175,6 +175,7 @@ async def predict_video_endpoint(file: UploadFile = File(...), current_user: Use
 @router.post("/audio")
 async def predict_audio_endpoint(file: UploadFile = File(...), current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     check_and_consume_trial(current_user, db)
+    from app.ml_model.audio_inference import predict_audio
     model = get_audio_model()
     dest_path = _save_upload(file, "audio", current_user.id)
     try:

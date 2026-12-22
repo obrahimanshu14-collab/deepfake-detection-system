@@ -48,7 +48,10 @@ class AudioDeepfakeDetector(nn.Module):
 def load_trained_audio_model(checkpoint_path: str, device: str = "cpu") -> AudioDeepfakeDetector:
     """Reconstruct the architecture and load trained weights for inference."""
     model = AudioDeepfakeDetector(pretrained=False).to(device)
-    state_dict = torch.load(checkpoint_path, map_location=device)
+    try:
+        state_dict = torch.load(checkpoint_path, map_location=device, weights_only=True)
+    except TypeError:  # compatibility with older PyTorch versions
+        state_dict = torch.load(checkpoint_path, map_location=device)
     model.load_state_dict(state_dict)
     model.eval()
     return model

@@ -8,8 +8,6 @@ from app.api_key_utils import generate_api_key, get_api_key_record
 from app.auth_utils import get_current_user, utc_now_naive
 from app.database.connection import get_db
 from app.database.models import ApiKey, Organization, Prediction, UsageLog, User
-from app.ml_model.audio_inference import predict_audio
-from app.ml_model.inference import predict_image, predict_video
 from app.routes.predict import _save_upload, get_audio_model, get_model
 
 router = APIRouter(prefix="/v1", tags=["Developer API"])
@@ -141,6 +139,7 @@ async def api_predict_image(
     api_key: ApiKey = Depends(get_api_key_record),
     db: Session = Depends(get_db),
 ):
+    from app.ml_model.inference import predict_image
     dest = _save_upload(file, "image", api_key.organization_id or 0)
     try:
         result = predict_image(str(dest), model=get_model())
@@ -162,6 +161,7 @@ async def api_predict_video(
     api_key: ApiKey = Depends(get_api_key_record),
     db: Session = Depends(get_db),
 ):
+    from app.ml_model.inference import predict_video
     dest = _save_upload(file, "video", api_key.organization_id or 0)
     try:
         result = predict_video(str(dest), model=get_model())
@@ -188,6 +188,7 @@ async def api_predict_audio(
     api_key: ApiKey = Depends(get_api_key_record),
     db: Session = Depends(get_db),
 ):
+    from app.ml_model.audio_inference import predict_audio
     dest = _save_upload(file, "audio", api_key.organization_id or 0)
     try:
         result = predict_audio(str(dest), model=get_audio_model())
