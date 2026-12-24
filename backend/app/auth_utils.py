@@ -66,13 +66,27 @@ def get_current_user(
     return user
 
 
-def get_current_admin_user(current_user: User = Depends(get_current_user)) -> User:
+def get_current_admin_user(
+    current_user: User = Depends(get_current_user),
+    credentials: HTTPAuthorizationCredentials = Depends(security_scheme),
+) -> User:
     allowed_admin_emails = {
         item.strip().lower()
         for item in os.getenv("ADMIN_EMAILS", "").split(",")
         if item.strip()
     }
-    if not current_user.is_admin or current_user.email not in allowed_admin_emails:
+    try:
+        token_payload = decode_access_token(credentials.credentials)
+    except Exception:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
+
+    # Require both the server-side allowlist and an admin claim issued after
+    # verified Google sign-in; old user tokens cannot gain privileges later.
+    if (
+        not current_user.is_admin
+        or current_user.email not in allowed_admin_emails
+        or token_payload.get("is_admin") is not True
+    ):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
     return current_user
 
