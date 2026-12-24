@@ -243,7 +243,7 @@ def get_prediction_file(prediction_id: int, current_user: User = Depends(get_cur
     prediction = db.query(Prediction).filter(Prediction.id == prediction_id).first()
     if not prediction:
         raise HTTPException(status_code=404, detail="Prediction not found")
-    if prediction.user_id != current_user.id and not current_user.is_admin:
+    if prediction.user_id != current_user.id:
         raise HTTPException(status_code=403, detail="Not authorized to view this file")
     if not prediction.file_path or not os.path.exists(prediction.file_path):
         raise HTTPException(status_code=404, detail="File no longer available")
