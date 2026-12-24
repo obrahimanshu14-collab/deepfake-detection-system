@@ -33,7 +33,7 @@ def _token_for(user: User) -> str:
     return create_access_token({
         "user_id": user.id,
         "email": user.email,
-        "is_admin": bool(user.is_admin),
+        "is_admin": bool(user.is_admin and user.email in ADMIN_EMAILS),
     })
 
 
@@ -64,6 +64,9 @@ def signup(user_data: UserSignup, db: Session = Depends(get_db)):
 @router.post("/login", response_model=Token)
 def login(user_data: UserLogin, db: Session = Depends(get_db)):
     email = _normalise_email(str(user_data.email))
+    # Admin identities must authenticate through Google's verified identity flow.
+    if email in ADMIN_EMAILS:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Admin accounts must sign in with Google")
     user = db.query(User).filter(User.email == email).first()
     if not user or not verify_password(user_data.password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
