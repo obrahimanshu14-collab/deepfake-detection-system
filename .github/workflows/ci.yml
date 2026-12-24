@@ -2,7 +2,7 @@ name: Veritas CI
 
 on:
   push:
-    branches: [main, development, final]
+    branches: [main, development, final, optimized-deployment]
   pull_request:
     branches: [main, development, final]
 
