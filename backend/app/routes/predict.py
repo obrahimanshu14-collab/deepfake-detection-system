@@ -269,6 +269,7 @@ def get_history(current_user: User = Depends(get_current_user), db: Session = De
             "real_percent": round((1 - p.confidence) * 100, 1),
             "fake_percent": round(p.confidence * 100, 1),
             "duration_seconds": p.duration_seconds,
+            "media_available": bool(p.file_path and os.path.isfile(p.file_path)),
             "created_at": p.created_at,
         }
         for p in predictions
