@@ -20,7 +20,7 @@ function LandingPage() {
   const steps = [
     { n: "1", title: "Upload or Connect", desc: "Submit a photo, video, or audio clip — or turn on your webcam for a live check." },
     { n: "2", title: "We Examine It", desc: "Our system looks for the subtle signs that AI-generated content leaves behind — things invisible to the naked eye." },
-    { n: "3", title: "Get a Clear Answer", desc: "Instead of a vague yes or no, you get a confidence score and a plain-language verdict you can actually act on." },
+    { n: "3", title: "Get a Clear Answer", desc: "You get a confidence score and a plain-language signal to help decide what to verify next — not a final authenticity ruling." },
   ];
 
   return (
@@ -33,9 +33,9 @@ function LandingPage() {
             Is it real?<br />Now you can check.
           </h1>
           <p className="text-lg text-ink/70 leading-relaxed mb-8 max-w-md">
-            Veritas checks photos, videos, voice recordings, and live video calls
-            for signs of AI manipulation — and gives you a clear, honest answer
-            instead of a guess.
+            Veritas analyzes photos, videos, voice recordings, and live webcam frames
+            for signals associated with AI manipulation. Results are probabilistic
+            indicators — not proof of authenticity.
           </p>
           <div className="flex gap-4">
             <button onClick={() => navigate("/signup")}
@@ -210,8 +210,8 @@ function LandingPage() {
             <div className="flex gap-4">
               <span className="text-signal font-display text-2xl">03</span>
               <div>
-                <p className="font-semibold mb-1">Your data stays yours</p>
-                <p className="text-ink/60 text-sm leading-relaxed">Files are stored in your account so you can revisit results from History. Production deployments should use durable private object storage for long-term retention.</p>
+                <p className="font-semibold mb-1">Privacy and retention</p>
+                <p className="text-ink/60 text-sm leading-relaxed">Prediction metadata is saved to your account. Original uploads are deleted after analysis by default; if media retention is enabled, hosting storage may be temporary. Check the Privacy page before uploading sensitive material.</p>
               </div>
             </div>
           </div>
