@@ -1,5 +1,9 @@
 name: Veritas CI
 
+concurrency:
+  group: veritas-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main, development, final, optimized-deployment]
