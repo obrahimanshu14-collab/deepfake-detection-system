@@ -51,7 +51,9 @@ def signup(user_data: UserSignup, db: Session = Depends(get_db)):
     new_user = User(
         email=email,
         password_hash=hash_password(user_data.password),
-        is_admin=email in ADMIN_EMAILS,
+        # Password signup does not verify email ownership; never grant admin
+        # privileges until a verified identity provider confirms the address.
+        is_admin=False,
     )
     db.add(new_user)
     db.commit()
@@ -93,6 +95,12 @@ def google_login(data: GoogleLoginRequest, db: Session = Depends(get_db)):
             password_hash=hash_password(secrets.token_urlsafe(32)),
             is_admin=email in ADMIN_EMAILS,
         )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+    elif email in ADMIN_EMAILS and not user.is_admin:
+        # This branch is reached only after Google's verified ID token check.
+        user.is_admin = True
         db.add(user)
         db.commit()
         db.refresh(user)
