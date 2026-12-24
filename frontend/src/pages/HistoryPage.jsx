@@ -83,9 +83,15 @@ function HistoryPage() {
                   {new Date(item.created_at).toLocaleDateString()}
                 </td>
                 <td className="border-b border-ink/5 py-3">
-                  <button onClick={() => openItem(item)} className="text-signal font-medium text-xs">
-                    View
-                  </button>
+                  {item.media_available ? (
+                    <button onClick={() => openItem(item)} className="text-signal font-medium text-xs">
+                      View
+                    </button>
+                  ) : (
+                    <span className="text-ink/30 text-xs" title="Original media is not retained by the current server configuration">
+                      Unavailable
+                    </span>
+                  )}
                 </td>
               </tr>
             ))}
