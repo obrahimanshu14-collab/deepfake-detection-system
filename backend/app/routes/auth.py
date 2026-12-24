@@ -121,7 +121,7 @@ def me(current_user: User = Depends(get_current_user)):
     return {
         "id": current_user.id,
         "email": current_user.email,
-        "is_admin": bool(current_user.is_admin),
+        "is_admin": bool(current_user.is_admin and current_user.email in ADMIN_EMAILS),
         "has_premium": active_premium,
         "premium_expires_at": expires_at,
     }
