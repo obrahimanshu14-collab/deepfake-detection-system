@@ -18,9 +18,9 @@ function LandingPage() {
   ];
 
   const steps = [
-    { n: "1", title: "Upload or Connect", desc: "Submit a photo, video, or audio clip — or turn on your webcam for a live check." },
-    { n: "2", title: "We Examine It", desc: "Our system looks for the subtle signs that AI-generated content leaves behind — things invisible to the naked eye." },
-    { n: "3", title: "Get a Clear Answer", desc: "You get a confidence score and a plain-language signal to help decide what to verify next — not a final authenticity ruling." },
+    { n: "1", title: "Upload or Connect", desc: "Submit a photo, video, or audio clip, or start a live webcam session." },
+    { n: "2", title: "We Examine It", desc: "Our models analyze the submitted media for patterns associated with AI manipulation." },
+    { n: "3", title: "Get a Clear Answer", desc: "You receive a confidence score and a plain-language result, including an uncertain category when signals are inconclusive." },
   ];
 
   return (
@@ -78,11 +78,11 @@ function LandingPage() {
             <p className="text-xs uppercase text-ink/40 mt-1 tracking-wide">Free Checks</p>
           </div>
           <div>
-            <p className="font-display text-3xl font-semibold text-signal">Instant</p>
+            <p className="font-display text-3xl font-semibold text-signal">On demand</p>
             <p className="text-xs uppercase text-ink/40 mt-1 tracking-wide">Results</p>
           </div>
           <div>
-            <p className="font-display text-3xl font-semibold text-signal">24/7</p>
+            <p className="font-display text-3xl font-semibold text-signal">Service status varies</p>
             <p className="text-xs uppercase text-ink/40 mt-1 tracking-wide">Availability</p>
           </div>
         </div>
@@ -156,15 +156,15 @@ function LandingPage() {
             </div>
             <div className="border border-ink/10 rounded-sm p-6 hover:shadow-md transition">
               <p className="font-semibold mb-2">Videos</p>
-              <p className="text-sm text-ink/60 leading-relaxed">We examine footage frame by frame, plus signs of natural human movement that AI struggles to fake.</p>
+              <p className="text-sm text-ink/60 leading-relaxed">We sample selected video frames and combine model outputs with auxiliary signals when available.</p>
             </div>
             <div className="border border-ink/10 rounded-sm p-6 hover:shadow-md transition">
               <p className="font-semibold mb-2">Voice & Audio</p>
-              <p className="text-sm text-ink/60 leading-relaxed">Detect cloned or synthetically generated speech, even from short clips.</p>
+              <p className="text-sm text-ink/60 leading-relaxed">Analyze audio for patterns associated with synthetic or manipulated speech.</p>
             </div>
             <div className="border border-ink/10 rounded-sm p-6 hover:shadow-md transition">
               <p className="font-semibold mb-2">Live Video Calls</p>
-              <p className="text-sm text-ink/60 leading-relaxed">Turn on your webcam for a running, real-time check during a live call.</p>
+              <p className="text-sm text-ink/60 leading-relaxed">Use your webcam for a live session with repeated frame analysis.</p>
             </div>
           </div>
         </div>
@@ -221,7 +221,7 @@ function LandingPage() {
       {/* Final CTA */}
       <section className="bg-ink text-white text-center py-24 px-8">
         <p className="font-mono-label text-xs uppercase text-signal mb-3">Get Started</p>
-        <h2 className="font-display text-3xl font-semibold mb-4">Stop guessing. Start verifying.</h2>
+        <h2 className="font-display text-3xl font-semibold mb-4">Use detection as one signal. Verify independently.</h2>
         <p className="text-white/50 max-w-md mx-auto mb-8">
           Create a free account and run your first check in under a minute.
         </p>
